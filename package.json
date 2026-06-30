@@ -1,0 +1,12 @@
+{
+  "name": "softeh-mock-server",
+  "version": "1.0.0",
+  "description": "Server simulat pentru Softeh HIS - Demo Live Spital",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
