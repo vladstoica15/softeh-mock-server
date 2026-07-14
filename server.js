@@ -84,7 +84,9 @@ app.post('/api/v1/rpc', (req, res) => {
 
   // 4) METODA: getLocationSchedule (program_locatie) sau getMedicSchedule (orar_medic_in_data)
   if (dataName === "program_locatie" || dataName === "orar_medic_in_data") {
-    const targetMedic = dataParams[0] || "407";
+    const targetMedic = String(dataParams[0] || "407");
+    const casValue = targetMedic === "409" ? "1" : "0";
+    const opsnajValue = "0";
     console.log(`📅 [Softeh] Se cer sloturile de timp disponibile pentru medicul ID: ${targetMedic}`);
     
     return res.json({
@@ -99,13 +101,15 @@ app.post('/api/v1/rpc', (req, res) => {
         { "name": "locatie", "type": "integer", "size": "4", "allowNull": false },
         { "name": "medic", "type": "integer", "size": "4", "allowNull": false },
         { "name": "specialitate", "type": "integer", "size": "4", "allowNull": false },
-        { "name": "pret", "type": "integer", "size": "4", "allowNull": false }
+        { "name": "pret", "type": "integer", "size": "4", "allowNull": false },
+        { "name": "cas", "type": "integer", "size": "4", "allowNull": false },
+        { "name": "opsnaj", "type": "integer", "size": "4", "allowNull": false }
       ],
       "rows": [
-        { "rowId": 0, "status": "O", "values": ["2026-06-30", "09:00:00", "30", "9", String(targetMedic), "46", "200"] },
-        { "rowId": 1, "status": "O", "values": ["2026-06-30", "09:30:00", "30", "9", String(targetMedic), "46", "200"] },
-        { "rowId": 2, "status": "O", "values": ["2026-06-30", "14:00:00", "30", "9", String(targetMedic), "46", "250"] },
-        { "rowId": 3, "status": "O", "values": ["2026-06-30", "14:30:00", "30", "9", String(targetMedic), "46", "250"] }
+        { "rowId": 0, "status": "O", "values": ["2026-06-30", "09:00:00", "30", "9", targetMedic, "46", "200", casValue, opsnajValue] },
+        { "rowId": 1, "status": "O", "values": ["2026-06-30", "09:30:00", "30", "9", targetMedic, "46", "200", casValue, opsnajValue] },
+        { "rowId": 2, "status": "O", "values": ["2026-06-30", "14:00:00", "30", "9", targetMedic, "46", "250", casValue, opsnajValue] },
+        { "rowId": 3, "status": "O", "values": ["2026-06-30", "14:30:00", "30", "9", targetMedic, "46", "250", casValue, opsnajValue] }
       ]
     });
   }
