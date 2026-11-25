@@ -1,0 +1,7 @@
+node_modules
+.git
+.env
+*.log
+__tests__
+README-REST-MVP.md
+MOCK_ASSUMPTIONS.md

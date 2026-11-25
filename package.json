@@ -1,10 +1,11 @@
 {
   "name": "softeh-mock-server",
-  "version": "1.0.0",
-  "description": "Server simulat pentru Softeh HIS - Demo Live Spital",
+  "version": "1.1.0-rest-mvp",
+  "description": "Softeh HIS mock — legacy JSON-RPC + Medis REST MVP",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test __tests__/rest-mvp.test.js"
   },
   "dependencies": {
     "express": "^4.19.2"
