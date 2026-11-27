@@ -11,7 +11,7 @@
 const express = require('express')
 const { mountLegacyRpc } = require('./rpc')
 const { requireAccessToken, MOCK_ACCESS_TOKEN } = require('./rest-auth')
-const { mountRestRoutes } = require('./rest-routes')
+const { mountRestRoutes, initRestStore, __getMockMeta } = require('./rest-routes')
 
 const app = express()
 const PORT = Number(process.env.PORT || 4000)
@@ -31,7 +31,13 @@ app.use((req, res, next) => {
   return next()
 })
 
-app.get('/healthz', (_req, res) => {
+app.get('/healthz', async (_req, res) => {
+  let storeMeta = null
+  try {
+    storeMeta = await __getMockMeta()
+  } catch {
+    storeMeta = null
+  }
   res.status(200).json({
     ok: true,
     mockOnly: true,
@@ -41,6 +47,8 @@ app.get('/healthz', (_req, res) => {
     accessTokenHeader: 'AccessToken',
     // Never print the token value.
     mockTokenConfigured: Boolean(MOCK_ACCESS_TOKEN),
+    storeMode: storeMeta?.mode ?? 'unknown',
+    storeDurable: storeMeta?.durable === true,
   })
 })
 
@@ -59,11 +67,21 @@ function startServer(port = PORT, host = HOST) {
   })
 }
 
+async function bootstrap(env = process.env) {
+  await initRestStore(env)
+  return startServer()
+}
+
 if (require.main === module) {
-  startServer()
+  bootstrap().catch((err) => {
+    console.error('[medis-mock] fatal startup error:', err && err.message ? err.message : err)
+    process.exit(1)
+  })
 }
 
 module.exports = {
   app,
   startServer,
+  bootstrap,
+  initRestStore,
 }

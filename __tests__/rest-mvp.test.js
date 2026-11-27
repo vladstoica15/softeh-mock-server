@@ -58,8 +58,8 @@ after(async () => {
   })
 })
 
-beforeEach(() => {
-  __resetMockState()
+beforeEach(async () => {
+  await __resetMockState()
 })
 
 describe('AccessToken validation', () => {

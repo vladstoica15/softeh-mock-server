@@ -30,6 +30,24 @@ Env:
 | `MEDIS_MOCK_DEFAULT_CABINET` | Mock Cabinet for CreateAppointment (default `1`) |
 | `MEDIS_MOCK_STATUS_CREATED` | Mock appointment Status integer (default `1`) |
 | `MEDIS_MOCK_INTERVAL_OFFSET_DAYS` | Days ahead for synthetic slots (default `14`) |
+| `MEDIS_MOCK_STORE` | `memory` (default, volatile) \| `file` (local/offline only) \| `postgres` (Render-durable) |
+| `MEDIS_MOCK_STORE_PATH` | Required when `MEDIS_MOCK_STORE=file` — JSON state path |
+| `MEDIS_MOCK_DURABLE_DATABASE_URL` | Required when `MEDIS_MOCK_STORE=postgres` — dedicated mock Postgres URL |
+
+### Durable storage (Render)
+
+Render free/ephemeral disks are **not** durable. For appointments that survive restarts:
+
+1. Provision a **dedicated** Render Postgres (or other Postgres) for this mock only.
+2. Set `MEDIS_MOCK_STORE=postgres`.
+3. Set `MEDIS_MOCK_DURABLE_DATABASE_URL` to that instance’s connection string.
+4. Do **not** point this URL at MedicApp Staging/Production Supabase.
+
+If `MEDIS_MOCK_STORE=postgres` (or `file`) is set but configuration/backend is missing or unreachable, the process **exits** and does **not** fall back to memory.
+
+`pg` is a production dependency so `Dockerfile` `npm install --production` includes it for `MEDIS_MOCK_STORE=postgres`.
+
+`MEDIS_MOCK_STORE=file` is for offline tests / local experiments only — not for Render durability.
 
 ## Health
 
@@ -63,8 +81,10 @@ Prefer a **new** Render Web Service so the existing RPC mock consumers stay on `
 | Start command | `npm start` |
 | Health check path | `/healthz` |
 | Env | `MEDIS_MOCK_ACCESS_TOKEN=<synthetic mock-only secret>` |
+| Env (durable UAT) | `MEDIS_MOCK_STORE=postgres` + `MEDIS_MOCK_DURABLE_DATABASE_URL=<dedicated mock Postgres>` |
 
 Do not point this service at Production Softeh. Do not put real Softeh tokens in env.
+Do not reuse MedicApp Staging/Production databases as the mock store.
 
 ## Safety
 

@@ -46,6 +46,15 @@ Validate with Softeh before MedicApp Production wiring.
 | `X-Mock-Force-Error: 500\|503\|400` | Forced HTTP error |
 | `X-Mock-Force-Timeout-Ms: <n>` | Hold response ~n ms then 504 (or client abort) |
 
+## Appointment persistence
+
+- Default `MEDIS_MOCK_STORE=memory` is **volatile** (lost on Render restart/redeploy)
+- Durable hosted UAT requires `MEDIS_MOCK_STORE=postgres` + `MEDIS_MOCK_DURABLE_DATABASE_URL`
+- File store (`MEDIS_MOCK_STORE=file`) is for offline tests only — Render disk is ephemeral
+- Durable modes never silently fall back to memory
+- Appointment IDs are monotonic and must not reuse existing primary keys after restart
+- Do not use MedicApp Staging/Production databases as mock storage
+
 ## Legacy RPC
 
 - `POST /api/v1/rpc` remains available for obsolete JSON-RPC demos
