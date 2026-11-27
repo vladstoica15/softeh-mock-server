@@ -81,11 +81,13 @@ class PostgresStore {
     )
 
     // Ensure counters never reuse existing primary keys after restore.
+    // Appointment floor ($1) must advance legacy meta rows (e.g. 350091 → ≥ 360000).
     await this.pool.query(
       `UPDATE medis_mock_meta
        SET value = GREATEST(
          value,
-         COALESCE((SELECT MAX(id) + 1 FROM medis_mock_patients), $1)
+         $1::bigint,
+         COALESCE((SELECT MAX(id) + 1 FROM medis_mock_patients), $1::bigint)
        )
        WHERE key = 'next_patient_id'`,
       [SEED_NEXT_PATIENT_ID],
@@ -94,7 +96,8 @@ class PostgresStore {
       `UPDATE medis_mock_meta
        SET value = GREATEST(
          value,
-         COALESCE((SELECT MAX(id) + 1 FROM medis_mock_appointments), $1)
+         $1::bigint,
+         COALESCE((SELECT MAX(id) + 1 FROM medis_mock_appointments), $1::bigint)
        )
        WHERE key = 'next_appointment_id'`,
       [SEED_NEXT_APPOINTMENT_ID],
@@ -188,11 +191,13 @@ class PostgresStore {
         await client.query('ROLLBACK')
         return { ok: false, reason: 'slot_conflict' }
       }
+      // Atomic row update (locks meta): floor at seed, then allocate unique id.
       const idRes = await client.query(
         `UPDATE medis_mock_meta
-         SET value = value + 1
+         SET value = GREATEST(value, $1::bigint) + 1
          WHERE key = 'next_appointment_id'
-         RETURNING value - 1 AS id`,
+         RETURNING (value - 1) AS id`,
+        [SEED_NEXT_APPOINTMENT_ID],
       )
       const id = Number(idRes.rows[0].id)
       const created = { Id: id, ...fields }

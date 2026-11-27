@@ -71,9 +71,18 @@ async function createStore(env = process.env, deps = {}) {
   throw err
 }
 
+const {
+  SEED_NEXT_APPOINTMENT_ID,
+  SEED_NEXT_PATIENT_ID,
+  computeNextAppointmentCounter,
+} = require('./constants')
+
 module.exports = {
   createStore,
   resolveStoreMode,
+  computeNextAppointmentCounter,
+  SEED_NEXT_APPOINTMENT_ID,
+  SEED_NEXT_PATIENT_ID,
   MemoryStore,
   FileStore,
   PostgresStore,

@@ -2,7 +2,11 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
-const { SEED_NEXT_APPOINTMENT_ID, SEED_NEXT_PATIENT_ID } = require('./constants')
+const {
+  SEED_NEXT_APPOINTMENT_ID,
+  SEED_NEXT_PATIENT_ID,
+  computeNextAppointmentCounter,
+} = require('./constants')
 
 /**
  * JSON file-backed store for offline durability tests / explicit local use.
@@ -79,11 +83,11 @@ class FileStore {
       maxPatient + 1,
       SEED_NEXT_PATIENT_ID,
     )
-    this.nextAppointmentId = Math.max(
-      Number(parsed.nextAppointmentId) || SEED_NEXT_APPOINTMENT_ID,
-      maxAppt + 1,
-      SEED_NEXT_APPOINTMENT_ID,
-    )
+    this.nextAppointmentId = computeNextAppointmentCounter({
+      persistedNext: parsed.nextAppointmentId,
+      maxAppointmentId: maxAppt > 0 ? maxAppt : null,
+      seed: SEED_NEXT_APPOINTMENT_ID,
+    })
   }
 
   _snapshot() {

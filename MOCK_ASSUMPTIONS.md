@@ -53,6 +53,8 @@ Validate with Softeh before MedicApp Production wiring.
 - File store (`MEDIS_MOCK_STORE=file`) is for offline tests only — Render disk is ephemeral
 - Durable modes never silently fall back to memory
 - Appointment IDs are monotonic and must not reuse existing primary keys after restart
+- Appointment ID floor is **360000** (avoids collision with Staging external_app_id 350091)
+- Init advances any legacy `next_appointment_id` (e.g. 350091) to at least 360000 without truncating tables
 - Do not use MedicApp Staging/Production databases as mock storage
 
 ## Legacy RPC

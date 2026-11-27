@@ -34,6 +34,8 @@ Env:
 | `MEDIS_MOCK_STORE_PATH` | Required when `MEDIS_MOCK_STORE=file` — JSON state path |
 | `MEDIS_MOCK_DURABLE_DATABASE_URL` | Required when `MEDIS_MOCK_STORE=postgres` — dedicated mock Postgres URL |
 
+Appointment IDs start at **360000** (or higher if the durable counter / max id is already above that). Legacy meta values such as `350091` are advanced on init without deleting existing rows.
+
 ### Durable storage (Render)
 
 Render free/ephemeral disks are **not** durable. For appointments that survive restarts:

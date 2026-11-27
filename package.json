@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test __tests__/rest-mvp.test.js __tests__/durable-store.test.js"
+    "test": "node --test __tests__/rest-mvp.test.js __tests__/durable-store.test.js __tests__/appointment-id-floor.test.js"
   },
   "dependencies": {
     "express": "^4.19.2",
